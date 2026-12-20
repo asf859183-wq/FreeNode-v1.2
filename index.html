@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeNode — Free VPS, no noise</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="wrap">
+ <nav class="nav">
+  <a class="logo" href="#top"><span class="logo-mark">fn<i></i></span>FreeNode</a>
+  <div class="nav-links"><a href="#free">The free VPS</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
+  <div style="display:flex;gap:10px;align-items:center" id="navRight"></div>
+ </nav>
+
+ <section class="hero" id="top">
+  <div>
+   <div class="eyebrow">Free VPS, no noise</div>
+   <h1>Big ideas need <span class="g">room to run.</span></h1>
+   <p class="lead">A capable little server for the things you want to make. Get the keys to your own virtual machine—and build whatever comes next.</p>
+   <div class="hero-cta">
+    <button class="btn btn-dark" data-start>Explore your free VPS <span data-icon="arrow"></span></button>
+    <a class="link" href="#free">See what's included <span data-icon="up"></span></a>
+   </div>
+   <div class="note"><span data-icon="shield"></span>Yours to tinker with. Yours to build on.</div>
+  </div>
+  <div class="visual">
+   <div class="panel">
+    <div class="panel-top"><div class="p-id"><div class="p-ic" data-icon="server"></div><div><div class="p-t">Your server</div><div class="p-s">A little control room</div></div></div><span class="tag">● Preview</span></div>
+    <div class="panel-body">
+     <div class="pb-row"><div><div class="pb-name">my-first-server</div><div class="pb-sub">&gt;_ Linux virtual machine</div></div><span class="tag">Ready to claim</span></div>
+     <div class="specs">
+      <div><span data-icon="cpu"></span><b>4</b><span>vCPU cores</span></div>
+      <div><span data-icon="ram"></span><b>8 GB</b><span>RAM</span></div>
+      <div><span data-icon="disk"></span><b>40 GB</b><span>disk</span></div>
+     </div>
+     <div class="term"><div class="term-bar"><div class="dots"><i></i><i></i><i></i></div><span>server — ssh</span><span class="gr" style="color:#9bf650">● CONNECT READY</span></div>
+      <div class="term-b"><span class="gr">$</span> ssh you@your-server<br><span class="dm">&nbsp;&nbsp;# your next project starts here</span><br><span class="gr">$</span> <span class="cur"></span></div></div>
+     <div class="ip-row"><span data-icon="net"></span>Your own IP address</div>
+    </div>
+   </div>
+   <div class="float"><i data-icon="check"></i>Yours to create with</div>
+   <div class="caption">A good place to start something</div>
+  </div>
+ </section>
+</div>
+
+<div id="dashboard" class="dash hidden"><div class="wrap">
+ <div class="eyebrow">Your dashboard</div><h2>Your servers</h2><p id="dashSub"></p>
+ <div class="dgrid" id="dashGrid"></div>
+ <div style="margin-top:20px"><button class="btn btn-lime" id="claimBtn">Claim a free server <span data-icon="arrow"></span></button></div>
+</div></div>
+
+<div class="band" id="free"><div class="wrap kit">
+ <div><div class="eyebrow">The whole starter kit</div><h2>Small price.<br><span class="g">Big headroom.</span></h2>
+  <p>No confusing tiers or spec sheets to decipher. Just a solid amount of room to get your project off the ground.</p>
+  <div class="price">$0<small>free to use</small></div></div>
+ <div class="kit-card">
+  <div class="kit-row"><div class="kit-ic" data-icon="cpu"></div><div><small>Dedicated compute</small><b>4<span>vCPU cores</span></b></div><em>01</em></div>
+  <div class="kit-row"><div class="kit-ic" data-icon="ram"></div><div><small>Room to build</small><b>8 GB<span>RAM</span></b></div><em>02</em></div>
+  <div class="kit-row"><div class="kit-ic" data-icon="disk"></div><div><small>Your own space</small><b>40 GB<span>disk</span></b></div><em>03</em></div>
+  <div class="kit-foot"><span data-icon="check"></span>All core specs included, at no cost.</div>
+ </div>
+</div></div>
+
+<div class="wrap">
+ <section class="steps-sec" id="how">
+  <div class="steps-h"><div><div class="eyebrow">From zero to SSH</div><h2>Three small steps.<br><span class="g">One big playground.</span></h2></div>
+   <p>Your machine is ready before you arrive. Claim one from the available pool, then get straight to the fun part.</p></div>
+  <div class="steps">
+   <div class="step"><span data-icon="up"></span><span class="n">01</span><h3>Create an account</h3><p>Sign up with your email in a few seconds.</p></div>
+   <div class="step"><span data-icon="up"></span><span class="n">02</span><h3>Claim a machine</h3><p>Pick one from the pool of ready servers.</p></div>
+   <div class="step"><span data-icon="up"></span><span class="n">03</span><h3>Connect over SSH</h3><p>Use your IP and credentials and start building.</p></div>
+  </div>
+ </section>
+
+ <section class="cta">
+  <div><div class="eyebrow">Your next tab can be a terminal</div><h2>Curiosity looks<br>good on a server.</h2><p>Pick a project. Find a machine. See what you can make.</p>
+   <button class="btn btn-lime" data-start>Let's get into it <span data-icon="arrow"></span></button></div>
+  <div class="rings"><i class="d1"></i><i class="d2"></i><div class="badge"><div><span>FREE</span><b>4<i>×</i>8<i>×</i>40</b><span>ALL YOURS</span></div></div></div>
+ </section>
+
+ <section class="faq" id="faq">
+  <div class="faq-l"><div class="eyebrow">Fair questions</div><h2>Good to know.</h2><p>The short answers, before you make it your own.</p></div>
+  <div id="faqList">
+   <div class="qa"><button>What comes with the free VPS?<span data-icon="chev"></span></button><div>A Linux virtual machine with 4 vCPU cores, 8 GB of RAM, 40 GB of disk and its own IP address.</div></div>
+   <div class="qa"><button>How do machines become available?<span data-icon="chev"></span></button><div>Administrators add pre-provisioned machines to the pool. When you claim one, it's assigned to your account.</div></div>
+   <div class="qa"><button>Can I connect to it with SSH?<span data-icon="chev"></span></button><div>Yes. After claiming, your dashboard shows the IP, username and password for an SSH connection.</div></div>
+   <div class="qa"><button>Is it really free?<span data-icon="chev"></span></button><div>Yes. The core specs are included at no cost, with a limit on how many servers each account can hold.</div></div>
+  </div>
+ </section>
+
+ <footer class="foot"><a class="logo" href="#top"><span class="logo-mark">fn<i></i></span>FreeNode</a><span>A little space to build something.</span><a href="#top">Back to top ↑</a><span>© FreeNode</span></footer>
+</div>
+
+<div class="mb hidden" id="authModal"><div class="modal"><button class="x" data-close>×</button>
+ <h3 id="aTitle">Create your account</h3><p id="aSub">Get the keys to your own server.</p>
+ <form id="authForm"><div class="field"><label>Email</label><input id="aEmail" type="email" required placeholder="you@example.com"></div>
+ <div class="field"><label>Password</label><input id="aPass" type="password" required minlength="6" placeholder="At least 6 characters"></div>
+ <div class="err hidden" id="aErr"></div><button class="btn btn-dark full" id="aBtn">Create account</button></form>
+ <div class="switch" id="aSwitch">Already have an account? <a>Sign in</a></div></div></div>
+
+<div class="mb hidden" id="credModal"><div class="modal"><button class="x" data-close>×</button>
+ <h3>Your server is ready</h3><p>Save these credentials. Connect with SSH and start building.</p><div id="credBody"></div>
+ <button class="btn btn-dark full" id="copyCred">Copy credentials</button></div></div>
+
+<script src="store.js"></script><script src="app.js"></script>
+</body></html>

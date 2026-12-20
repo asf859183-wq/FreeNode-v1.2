@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# FreeNode launcher (no systemd needed; works in Codespaces, containers, any Linux)
+#   ./freenode setup   install QEMU + tools and download the base OS image into ./data (needs apt; uses sudo if not root)
+#   ./freenode         run with REAL VMs (QEMU/KVM, or slow emulation when /dev/kvm is missing)
+#   ./freenode demo    run with FAKE VMs (UI testing only)
+cd "$(dirname "$(readlink -f "$0")")"
+HERE="$PWD"
+DATA="${FN_DATA_DIR:-$HERE/data}"
+IMG_URL="${FN_IMAGE_URL:-https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img}"
+SUDO=""; [ "$(id -u)" != 0 ] && SUDO="sudo"
+export FREENODE_DB="${FREENODE_DB:-$HERE/freenode.db}"
+need() { command -v "$1" >/dev/null 2>&1; }
+
+case "${1:-run}" in
+setup)
+  need apt-get || { echo "apt-get not found. Install manually: qemu-system-x86 qemu-utils cloud-image-utils genisoimage openssh-client curl"; exit 1; }
+  echo "==> Installing packages"
+  $SUDO apt-get update -y
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y python3 qemu-system-x86 qemu-utils cloud-image-utils genisoimage openssh-client curl ca-certificates
+  mkdir -p "$DATA/images" "$DATA/vms"
+  if [ ! -f "$DATA/images/base.qcow2" ]; then
+    echo "==> Downloading base image (~600 MB)"
+    curl -fL "$IMG_URL" -o "$DATA/images/base.download"
+    want="$(curl -fsSL "$(dirname "$IMG_URL")/SHA256SUMS" | awk -v f="*$(basename "$IMG_URL")" '$2==f{print $1}')"
+    got="$(sha256sum "$DATA/images/base.download" | awk '{print $1}')"
+    if [ -z "$want" ] || [ "$want" != "$got" ]; then echo "Checksum mismatch - aborting"; rm -f "$DATA/images/base.download"; exit 1; fi
+    mv "$DATA/images/base.download" "$DATA/images/base.qcow2"
+  fi
+  [ -e /dev/kvm ] && echo "KVM available: VMs will be fast." || echo "NOTE: no /dev/kvm -> VMs use slow software emulation (several minutes to boot)."
+  echo "Done. Start with: ./freenode"
+  ;;
+demo)
+  export FN_DRY_RUN=1
+  echo "DEMO MODE: servers are fake. Use './freenode' for real VMs."
+  exec python3 server.py
+  ;;
+run|"")
+  missing=""
+  for t in qemu-system-x86_64 qemu-img ssh; do need "$t" || missing="$missing $t"; done
+  need cloud-localds || need genisoimage || missing="$missing cloud-localds"
+  [ -f "$DATA/images/base.qcow2" ] || missing="$missing base-image"
+  if [ -n "$missing" ]; then
+    echo "Not ready for real VMs. Missing:$missing"
+    echo "Run: ./freenode setup      (or ./freenode demo for fake VMs)"
+    exit 1
+  fi
+  export FN_DRY_RUN=0 FN_BACKEND="${FN_BACKEND:-qemu}" FN_DATA_DIR="$DATA" FN_BASE_IMAGE="$DATA/images/base.qcow2"
+  export FN_PUBLIC_HOST="${FN_PUBLIC_HOST:-127.0.0.1}" FN_MAX_VMS="${FN_MAX_VMS:-2}"
+  avail_mb=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
+  want_mb="${FN_VM_RAM_MB:-8192}"
+  if [ "$avail_mb" -gt 0 ] && [ "$avail_mb" -lt $((want_mb + 1024)) ]; then
+    echo "WARNING: only ${avail_mb} MB RAM free but each VM asks for ${want_mb} MB. Use smaller VMs, e.g.:"
+    echo "         FN_VM_RAM_MB=2048 FN_VM_VCPUS=2 FN_VM_DISK_GB=20 ./freenode"
+  fi
+  if [ -e /dev/kvm ] && [ ! -r /dev/kvm -o ! -w /dev/kvm ]; then
+    echo "NOTE: /dev/kvm exists but you have no permission -> using slow software emulation."
+    echo "      Fix: sudo usermod -aG kvm \$USER  (then log out/in)   or   sudo chmod 666 /dev/kvm"
+  elif [ ! -e /dev/kvm ]; then echo "NOTE: no /dev/kvm -> software emulation (slow)."; fi
+  exec python3 server.py
+  ;;
+*) echo "usage: $0 [setup|demo|run]"; exit 2;;
+esac

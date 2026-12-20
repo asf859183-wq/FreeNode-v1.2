@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal — FreeNode</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+<style>
+html,body{margin:0;height:100%;background:#0b121c;color:#e8edf3;font-family:'Space Grotesk',system-ui,sans-serif}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#161e2b;border-bottom:1px solid #263041;font-size:13px}
+.bar b{font-weight:600}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#facc15;margin-right:8px}
+.dot.ok{background:#9bf650;box-shadow:0 0 8px #9bf650}.dot.bad{background:#f87171}
+button{background:#9bf650;border:0;color:#0f1722;font-weight:600;border-radius:8px;padding:7px 14px;cursor:pointer}
+#wrap{height:calc(100% - 45px);padding:10px 12px;box-sizing:border-box}#term{height:100%}
+.msg{padding:30px;color:#9aa6b6}
+</style></head><body>
+<div class="bar"><div><span class="dot" id="dot"></span><b>FreeNode terminal</b> <span id="st" style="color:#8b97a8">connecting…</span></div><button id="re" style="display:none">Reconnect</button></div>
+<div id="wrap"><div id="term"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+<script>
+const id=new URLSearchParams(location.search).get("id");
+const term=new Terminal({cursorBlink:true,fontFamily:'JetBrains Mono, Menlo, monospace',fontSize:14,theme:{background:'#0b121c',foreground:'#e8edf3',cursor:'#9bf650'}});
+const fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open(document.getElementById("term"));fit.fit();
+const dot=document.getElementById("dot"),st=document.getElementById("st"),re=document.getElementById("re");
+let ws;
+function status(t,c){st.textContent=t;dot.className="dot "+(c||"")}
+function connect(){
+  term.reset();re.style.display="none";status("connecting…");
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/api/terminal?id="+encodeURIComponent(id)+"&cols="+term.cols+"&rows="+term.rows);
+  ws.binaryType="arraybuffer";
+  ws.onopen=()=>status("connected","ok");
+  ws.onmessage=e=>term.write(new Uint8Array(e.data));
+  ws.onclose=()=>{status("disconnected","bad");re.style.display="";term.write("\r\n\x1b[90m[connection closed]\x1b[0m\r\n")};
+  ws.onerror=()=>status("error — are you signed in and is the server ready?","bad");
+}
+term.onData(d=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({i:d}))});
+function sendSize(){fit.fit();if(ws&&ws.readyState===1)ws.send(JSON.stringify({r:[term.cols,term.rows]}))}
+addEventListener("resize",sendSize);
+re.onclick=connect;connect();term.focus();
+</script></body></html>

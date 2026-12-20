@@ -1,0 +1,17 @@
+#!/bin/bash
+# Root helper: add/remove a DNAT port-forward to a VM on the libvirt NAT network. Strictly validated.
+set -euo pipefail
+action="${1:-}"; port="${2:-}"; ip="${3:-}"
+[[ "$action" =~ ^(add|del)$ ]] || { echo "usage: $0 add|del PORT IP" >&2; exit 2; }
+[[ "$port" =~ ^[0-9]{4,5}$ ]] && (( port >= 20000 && port <= 65000 )) || { echo "bad port" >&2; exit 2; }
+[[ "$ip" =~ ^192\.168\.122\.([0-9]{1,3})$ ]] && (( BASH_REMATCH[1] <= 254 )) || { echo "bad ip" >&2; exit 2; }
+flag=-A; [ "$action" = del ] && flag=-D
+rule_dnat=(-p tcp --dport "$port" -m comment --comment freenode -j DNAT --to-destination "$ip:22")
+rule_fwd=(-d "$ip" -p tcp --dport 22 -m comment --comment freenode -j ACCEPT)
+if [ "$action" = add ]; then
+  iptables -t nat -C PREROUTING "${rule_dnat[@]}" 2>/dev/null || iptables -t nat -A PREROUTING "${rule_dnat[@]}"
+  iptables -C FORWARD "${rule_fwd[@]}" 2>/dev/null || iptables -I FORWARD "${rule_fwd[@]}"
+else
+  iptables -t nat -D PREROUTING "${rule_dnat[@]}" 2>/dev/null || true
+  iptables -D FORWARD "${rule_fwd[@]}" 2>/dev/null || true
+fi

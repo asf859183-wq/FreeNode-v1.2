@@ -1,0 +1,18 @@
+[Unit]
+Description=FreeNode free VPS platform
+After=network-online.target libvirtd.service
+Wants=network-online.target
+
+[Service]
+User=freenode
+Group=freenode
+SupplementaryGroups=libvirt kvm
+WorkingDirectory=/opt/freenode
+EnvironmentFile=/etc/freenode.env
+ExecStart=/usr/bin/python3 /opt/freenode/server.py
+Restart=on-failure
+NoNewPrivileges=false
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
